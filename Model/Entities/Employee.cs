@@ -16,10 +16,10 @@ namespace Model
 
         public string Last_Name { get; set; }
 
-        public int Category { get; set; }
-
         public int Reg_Dept { get; set; }
 
         public int Supervisor { get; set; }
+
+        public string Category { get; set; }
     }
 }

@@ -9,6 +9,8 @@ namespace Model
 {
     public class Trans
     {
+        public int TransID { get; set; }
+
         public int CardNo { get; set; }
 
         public int Date { get; set; }
@@ -17,16 +19,10 @@ namespace Model
 
         public string Status { get; set; }
 
-        public int State { get; set; }
-
         public string Msg { get; set; }
 
-        public string EmplNo { get; set; }
-
-        public string ScanID { get; set; }
-
-        public int PayWeek { get; set; }
-
         public string DeviceIP { get; set; }
+
+        public bool Sent { get; set; }
     }
 }
