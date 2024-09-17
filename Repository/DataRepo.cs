@@ -3,6 +3,7 @@ using Model;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,6 +18,52 @@ namespace Repository
         public DataRepo()
         {
             db = new DataAccess();
+        }
+
+        public int InitializeUpload(int recordCount, string deviceId)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@RecordCount", SqlDbType.Int, 0, recordCount, ParameterDirection.Input),
+                new ParmStruct("@DeviceID", SqlDbType.VarChar, 0, deviceId, ParameterDirection.Input),
+                new ParmStruct("@UploadID", SqlDbType.Int, 0, 0, ParameterDirection.Output)
+            };
+
+            db.SendData("spInitializeUpload", parms);
+
+            return (int)parms.Where(x => x.Name == "@UploadID").FirstOrDefault().Value;
+        }
+
+        public bool ValidateUpload(int uploadID, int uploadedCount)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@UploadID", SqlDbType.Int, 0, uploadID, ParameterDirection.Input)
+            };
+
+            int expectedUpload = Convert.ToInt32(db.GetValue("spValidateUpload", parms));
+
+            return (expectedUpload == uploadedCount);
+        }
+
+        public void MarkUploadComplete(int uploadID)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@UploadID", SqlDbType.Int, 0, uploadID, ParameterDirection.Input)
+            };
+
+            db.SendData("spMarkUploadComplete", parms);
+        }
+
+        public void MarkUploadIncomplete(int uploadID)
+        {
+            List<ParmStruct> parms = new List<ParmStruct>()
+            {
+                new ParmStruct("@UploadID", SqlDbType.Int, 0, uploadID, ParameterDirection.Input)
+            };
+
+            db.SendData("spMarkUploadIncomplete", parms);
         }
 
         public List<Employee> GetEmployees()
@@ -49,7 +96,7 @@ namespace Repository
             return info;
         }
 
-        public bool InsertTrans(Trans trans)
+        public InsertResult InsertTrans(Trans trans)
         {
             List<ParmStruct> parms = new List<ParmStruct>()
             {
@@ -62,9 +109,17 @@ namespace Repository
                 new ParmStruct("@Success", SqlDbType.Bit, 0, 0, ParameterDirection.Output)
             };
 
-            db.SendData("spInsertTransFromAndroid", parms);
-            bool success = Convert.ToBoolean(parms[parms.Count - 1].Value);
-            return success;
+            try
+            {
+                int rowsAffected = db.SendData("spInsertTransFromAndroid", parms);
+                return rowsAffected > 0 ? InsertResult.Success : InsertResult.OtherFailure;
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 2627 || ex.Number == 2601) // Unique constraint violation
+                    return InsertResult.AlreadyExists;
+                throw; // Rethrow other SQL exceptions
+            }
         }
 
 

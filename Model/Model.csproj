@@ -42,6 +42,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Entities\DataClass.cs" />
     <Compile Include="Entities\Employee.cs" />
     <Compile Include="Entities\Function.cs" />
     <Compile Include="Entities\Trans.cs" />

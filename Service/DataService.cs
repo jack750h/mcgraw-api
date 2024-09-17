@@ -19,6 +19,26 @@ namespace Service
             repo = new DataRepo();
         }
 
+        public int InitializeUpload(int recordCount, string deviceId)
+        {
+            return repo.InitializeUpload(recordCount, deviceId);
+        }
+
+        public bool ValidateUpload(int uploadID, int uploadedCount)
+        {
+            return repo.ValidateUpload(uploadID, uploadedCount);
+        }
+
+        public void MarkUploadComplete(int uploadID)
+        {
+            repo.MarkUploadComplete(uploadID);
+        }
+
+        public void MarkUploadIncomplete(int uploadID)
+        {
+            repo.MarkUploadIncomplete(uploadID);
+        }
+
         public List<Employee> GetEmployees()
         {
             return repo.GetEmployees();
@@ -29,7 +49,7 @@ namespace Service
             return repo.GetFunctions();
         }
 
-        public bool InsertTrans(Trans trans)
+        public InsertResult InsertTrans(Trans trans)
         {
             return repo.InsertTrans(trans);
         }
