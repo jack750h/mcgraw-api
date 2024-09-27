@@ -34,7 +34,7 @@ namespace WebFrontEnd.Controllers
         {
             try
             {
-                int uploadId = dataService.InitializeUpload(request.RecordCount, request.DeviceId);
+                int uploadId = service.InitializeUpload(request.RecordCount, request.DeviceId);
                 return Ok(uploadId);
             }
             catch (Exception ex)
@@ -43,13 +43,13 @@ namespace WebFrontEnd.Controllers
             }
         }
 
-        [Route("insertTrans/{uploadId}")]
+        [Route("insertTrans")]
         [HttpPost]
         public IHttpActionResult InsertTrans([FromBody] Trans info)
         {
             try
             {
-                var result = dataService.InsertTrans(info);
+                var result = service.InsertTrans(info);
                 switch (result)
                 {
                     case InsertResult.Success:
@@ -74,7 +74,7 @@ namespace WebFrontEnd.Controllers
         {
             try
             {
-                bool isValid = dataService.ValidateUpload(uploadId, uploadedCount);
+                bool isValid = service.ValidateUpload(uploadId, uploadedCount);
                 if (isValid)
                     return Ok();
                 else
@@ -92,7 +92,7 @@ namespace WebFrontEnd.Controllers
         {
             try
             {
-                dataService.MarkUploadIncomplete(uploadId);
+                service.MarkUploadIncomplete(uploadId);
                 return Ok();
             }
             catch (Exception ex)
@@ -107,7 +107,7 @@ namespace WebFrontEnd.Controllers
         {
             try
             {
-                dataService.MarkUploadComplete(uploadId);
+                service.MarkUploadComplete(uploadId);
                 return Ok();
             }
             catch (Exception ex)
