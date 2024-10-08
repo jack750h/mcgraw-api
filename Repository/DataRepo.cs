@@ -112,7 +112,14 @@ namespace Repository
             try
             {
                 int rowsAffected = db.SendData("spInsertTransFromAndroid", parms);
-                return rowsAffected > 0 ? InsertResult.Success : InsertResult.OtherFailure;
+                bool success = (bool)parms.First(p => p.Name == "@Success").Value;
+
+                if (success)
+                    return InsertResult.Success;
+                else if (rowsAffected == 0)
+                    return InsertResult.AlreadyExists;
+                else
+                    return InsertResult.OtherFailure;
             }
             catch (SqlException ex)
             {
